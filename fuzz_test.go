@@ -4,7 +4,6 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -66,24 +65,15 @@ func FuzzValidRepo(f *testing.F) {
 
 func FuzzShape(f *testing.F) {
 	for _, s := range []string{
-		"MyMod-1.2.0-linux.zip",
 		"MyMod-v1.3-linux.zip",
-		"MyMod v1.3 linux.ZIP",
-		"SMAPI 4.1.10 installer.zip",
-		"Mod_1_2_3-win64.7z",
-		"MelonLoader.Installer.exe",
-		"app-v2-x86_64.AppImage",
-		"",
 		"a",
-		"1.2.3",
 		"foo.tar.gz",
 		"checksums.txt",
-		"checksums.sha256",
 		"mod_1.0.0_windows_amd64.exe",
-		"name.with.dots-1.0.tar.gz",
-		"mod-v10-v11.zip",
-		"mod-2024-01-02-nightly.zip",
 	} {
+		f.Add(s)
+	}
+	for s := range shapeCases {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, name string) {
@@ -101,17 +91,16 @@ func FuzzInstallable(f *testing.F) {
 	for _, s := range []struct{ name, goos string }{
 		{"MyMod-1.2.0-linux.zip", "linux"},
 		{"MyMod-1.2.0-linux.zip", "windows"},
-		{"Mod-1.2-source.zip", "linux"},
 		{"checksums.txt", "linux"},
-		{"checksums.zip", "linux"},
 		{"src.tar.gz", "darwin"},
-		{"src.zip", "linux"},
 		{"foo.exe", "windows"},
-		{"Mod-1.2-win64.zip", "linux"},
-		{"Mod-1.2-macOS.zip", "windows"},
 		{"Mod-Windows.zip", "linux"},
 	} {
 		f.Add(s.name, s.goos)
+	}
+	for _, a := range installableAssets {
+		f.Add(a.Name, "linux")
+		f.Add(a.Name, "windows")
 	}
 	f.Fuzz(func(t *testing.T, name, goos string) {
 		if len(name) > 4<<10 {
@@ -361,12 +350,10 @@ func FuzzLicenseKey(f *testing.F) {
 var keySafe = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]*$`)
 
 func FuzzKey(f *testing.F) {
-	f.Add("o", "r", "v1", "m.zip")
-	f.Add("Me", "Mod", "v1.0", "mod.zip")
-	f.Add("a-b", "c", "", "")
-	f.Add("Pathoschild", "SMAPI", "4.1.10", "SMAPI 4.1.10 installer.zip")
 	f.Add("_a", "b_", "", "?")
-	f.Add("", "", "", "")
+	for _, c := range keyGoldenCases {
+		f.Add(c.owner, c.repo, c.tag, c.asset)
+	}
 	f.Fuzz(func(t *testing.T, owner, repo, tag, asset string) {
 		if len(owner) > 1<<10 {
 			owner = owner[:1<<10]
@@ -433,14 +420,11 @@ func FuzzSelect(f *testing.F) {
 }
 
 func FuzzVerifyDigest(f *testing.F) {
-	sum := sha256.Sum256([]byte("data"))
-	good := "sha256:" + hex.EncodeToString(sum[:])
-	f.Add(good)
-	f.Add("")
-	f.Add("md5:00")
-	f.Add("sha256:00")
-	f.Add("SHA256:" + hex.EncodeToString(sum[:]))
+	f.Add("SHA256:" + hex.EncodeToString(digestSum[:]))
 	f.Add("shA256:")
+	for digest := range digestCases {
+		f.Add(digest)
+	}
 	f.Fuzz(func(t *testing.T, digest string) {
 		if len(digest) > 1024 {
 			digest = digest[:1024]

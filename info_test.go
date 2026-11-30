@@ -56,15 +56,22 @@ func TestRepoInfo(t *testing.T) {
 	}
 }
 
+var digestSum = sha256.Sum256([]byte("data"))
+
+var digestCases = map[string]error{
+	"sha256:" + hex.EncodeToString(digestSum[:]): nil,
+	"":          nil,
+	"md5:00":    nil,
+	"sha256:00": ErrDigestMismatch,
+}
+
 func TestVerifyDigest(t *testing.T) {
 	t.Parallel()
 	p := filepath.Join(t.TempDir(), "f")
 	if err := os.WriteFile(p, []byte("data"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	sum := sha256.Sum256([]byte("data"))
-	good := "sha256:" + hex.EncodeToString(sum[:])
-	for digest, want := range map[string]error{good: nil, "": nil, "md5:00": nil, "sha256:00": ErrDigestMismatch} {
+	for digest, want := range digestCases {
 		if err := (Asset{Digest: digest}).VerifyDigest(p); !errors.Is(err, want) {
 			t.Errorf("%q: err = %v, want %v", digest, err, want)
 		}

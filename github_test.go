@@ -63,18 +63,19 @@ func TestSelect(t *testing.T) {
 }
 
 // Key is stored by callers: these values were computed once and must never change.
+var keyGoldenCases = []struct{ owner, repo, tag, asset, want string }{
+	{"o", "r", "v1", "m.zip", "github-o-r-v1-m.zip-e9c8caadd2de"},
+	{"Me", "Mod", "v1.0", "mod.zip", "github-me-mod-v1.0-mod.zip-8d40e93d3dd1"},
+	{"a-b", "c", "", "", "github-a-b-c-8f31f4b5cf37"},
+	{"a", "b-c", "", "", "github-a-b-c-340f2b331a5c"},
+	{"Pathoschild", "SMAPI", "4.1.10", "SMAPI 4.1.10 installer.zip", "github-pathoschild-smapi-4.1.10-smapi-4.1.10-installer.zip-45e176b36017"},
+	{strings.Repeat("x", 60), strings.Repeat("y", 60), "v1", "é.zip", "github-" + strings.Repeat("x", 60) + "-" + strings.Repeat("y", 39) + "-e19e93751071"},
+	{"", "", "", "", "github--26b9ca93b9fc"},
+}
+
 func TestKeyGolden(t *testing.T) {
 	t.Parallel()
-	long := "github-" + strings.Repeat("x", 60) + "-" + strings.Repeat("y", 39) + "-e19e93751071"
-	for _, c := range []struct{ owner, repo, tag, asset, want string }{
-		{"o", "r", "v1", "m.zip", "github-o-r-v1-m.zip-e9c8caadd2de"},
-		{"Me", "Mod", "v1.0", "mod.zip", "github-me-mod-v1.0-mod.zip-8d40e93d3dd1"},
-		{"a-b", "c", "", "", "github-a-b-c-8f31f4b5cf37"},
-		{"a", "b-c", "", "", "github-a-b-c-340f2b331a5c"},
-		{"Pathoschild", "SMAPI", "4.1.10", "SMAPI 4.1.10 installer.zip", "github-pathoschild-smapi-4.1.10-smapi-4.1.10-installer.zip-45e176b36017"},
-		{strings.Repeat("x", 60), strings.Repeat("y", 60), "v1", "é.zip", long},
-		{"", "", "", "", "github--26b9ca93b9fc"},
-	} {
+	for _, c := range keyGoldenCases {
 		if got := Key(c.owner, c.repo, c.tag, c.asset); got != c.want {
 			t.Errorf("Key(%q, %q, %q, %q) = %q, want %q", c.owner, c.repo, c.tag, c.asset, got, c.want)
 		}
