@@ -4,11 +4,6 @@ Package `github` lists a repository's GitHub releases through an on-disk cache, 
 lends requests a token. It builds on go-httpkit, go-safefs, go-semverish and go-desktopenv/nowindow, and imports no
 program that uses it.
 
-## Gate
-
-`gate` is the command. Each override in `.gate.toml` is there because a runner
-cannot resolve that check from PATH.
-
 ## Shape
 
 - `Key` and `Shape` are stored by callers (folder names, remembered choices). Their bytes are a contract: the golden
