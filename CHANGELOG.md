@@ -6,6 +6,10 @@ Notable changes to `go-github`. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Dependencies updated (go-desktopenv 0.9.4, go-httpkit 0.3.3, go-safefs 0.10.1, go-semverish 0.3.2).
+
 ## [0.3.1] - 2026-11-21
 
 ### Fixed
