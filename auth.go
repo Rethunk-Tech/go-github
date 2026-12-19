@@ -33,7 +33,7 @@ var DefaultAuth = &Auth{}
 
 // GHCLI prints the token of the user's `gh` login, with no console window on Windows.
 func GHCLI(ctx context.Context) ([]byte, error) {
-	cmd := exec.CommandContext(ctx, "gh", "auth", "token") // #nosec G204 -- fixed arguments
+	cmd := exec.CommandContext(ctx, "gh", "auth", "token")
 	nowindow.Set(cmd)
 	return cmd.Output()
 }

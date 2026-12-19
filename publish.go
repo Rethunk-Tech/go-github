@@ -139,7 +139,7 @@ func (c *Client) UploadAsset(ctx context.Context, rel Release, path, contentType
 	if raw == "" || err != nil {
 		return Asset{}, fmt.Errorf("release %q has no usable upload URL", rel.Tag)
 	}
-	f, err := os.Open(path) // #nosec G304 -- the caller names the file to publish
+	f, err := os.Open(path) //nolint:gosec // the caller names the file to publish
 	if err != nil {
 		return Asset{}, err
 	}
